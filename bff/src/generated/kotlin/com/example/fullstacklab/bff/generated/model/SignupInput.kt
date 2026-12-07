@@ -13,11 +13,11 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 
- * @param email ログイン ID を兼ねる
- * @param familyName 
- * @param givenName 
- * @param password 
+ * 会員登録のリクエストの本文
+ * @param email メールアドレス。ログイン ID を兼ねる
+ * @param familyName 姓
+ * @param givenName 名
+ * @param password パスワード
  */
 data class SignupInput(
 

@@ -14,10 +14,10 @@ import jakarta.validation.Valid
 
 /**
  * 一覧用。画面に不要な項目（説明文など）は含めない
- * @param id 
- * @param title 
- * @param createdByName 
- * @param dueDate 
+ * @param id タスクの ID
+ * @param title タスクのタイトル
+ * @param createdByName 登録者の名前
+ * @param dueDate タスクの期限日。期限日が無ければ null
  * @param completedAt 完了日時。null なら未完了
  */
 data class TaskSummaryView(

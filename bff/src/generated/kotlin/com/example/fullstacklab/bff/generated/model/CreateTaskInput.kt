@@ -13,10 +13,10 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 
- * @param title 
- * @param description 
- * @param dueDate 
+ * タスクを登録するリクエストの本文
+ * @param title タスクのタイトル
+ * @param description タスクの説明
+ * @param dueDate タスクの期限日
  */
 data class CreateTaskInput(
 

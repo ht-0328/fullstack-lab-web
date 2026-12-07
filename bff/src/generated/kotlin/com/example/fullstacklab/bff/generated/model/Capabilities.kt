@@ -13,9 +13,9 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 画面の出し分け用。実際の守りは BFF と認可 API が担う
- * @param canCreateTask 
- * @param canChangePassword 
+ * 画面の出し分け用。操作の可否は、各エンドポイントが認可 API に問い合わせて判定する
+ * @param canCreateTask タスクの登録（POST /bff/tasks）を許可されていれば true
+ * @param canChangePassword パスワードの変更（PUT /bff/me/password）を許可されていれば true
  */
 data class Capabilities(
 

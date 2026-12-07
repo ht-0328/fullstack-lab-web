@@ -15,7 +15,7 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * AVAILABLE = 取得できた、NO_DUE_DATE = 期限日なし、UNAVAILABLE = 外部サービス障害で取得できなかった（縮退）
+ * 期限日の補足情報の取得結果。AVAILABLE = 取得できた、NO_DUE_DATE = 期限日なし、UNAVAILABLE = 外部サービス障害で取得できなかった（縮退）
  * Values: AVAILABLE,NO_DUE_DATE,UNAVAILABLE
  */
 enum class DueDateInfoStatus(@get:JsonValue val value: kotlin.String) {

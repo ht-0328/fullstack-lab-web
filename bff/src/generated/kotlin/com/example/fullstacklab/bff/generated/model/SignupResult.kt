@@ -13,9 +13,9 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 
- * @param userId ログイン後の JWT の sub と同じ
- * @param email 
+ * 登録したアカウント。会員登録のレスポンスで返す
+ * @param userId 登録した利用者の ID。ログイン後の JWT の sub と同じ
+ * @param email 登録したメールアドレス
  */
 data class SignupResult(
 

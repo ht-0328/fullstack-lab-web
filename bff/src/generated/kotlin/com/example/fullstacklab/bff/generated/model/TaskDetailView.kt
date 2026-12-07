@@ -17,17 +17,17 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 
- * @param id 
- * @param title 
- * @param createdByName 
- * @param createdAt 
- * @param canComplete 画面の出し分け用（「完了にする」ボタン）。実際の守りは BFF と認可 API が担う。完了済みなら false
+ * タスクの詳細。タスクの項目に、期限日の補足情報と canComplete を加えたもので、詳細取得と完了のレスポンスで返す
+ * @param id タスクの ID
+ * @param title タスクのタイトル
+ * @param createdByName 登録者の名前
+ * @param createdAt 登録日時
+ * @param canComplete 「完了にする」ボタンの出し分け用で、未完了のタスクの完了を許可されていれば true（完了済みなら false）。操作の可否は、タスクの完了のエンドポイントが認可 API に問い合わせて判定する
  * @param dueDateInfoStatus 
- * @param description 
- * @param dueDate 
+ * @param description タスクの説明。説明が無ければ null
+ * @param dueDate タスクの期限日。期限日が無ければ null
  * @param completedAt 完了日時。null なら未完了
- * @param dueDateInfo 
+ * @param dueDateInfo 期限日の補足情報。dueDateInfoStatus が AVAILABLE のときだけ値が入り、それ以外は null
  */
 data class TaskDetailView(
 
