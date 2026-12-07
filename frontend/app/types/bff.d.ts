@@ -13,7 +13,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 会員登録（BFF → 認証 API → Keycloak）。登録後は通常のログインへ誘導する */
+        /**
+         * 会員登録
+         * @description 一般利用者のアカウントを登録する。ログインなしで呼べる（JWT は不要）。登録してもログイン済みにはならず、登録後にログインが必要である。
+         */
         post: operations["signup"];
         delete?: never;
         options?: never;
@@ -28,7 +31,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** ログイン中の利用者と、画面の出し分けに使う権限 */
+        /**
+         * 利用者情報の取得
+         * @description ログイン中の利用者の情報と、画面の出し分けに使う値（capabilities）を返す。
+         */
         get: operations["getMe"];
         put?: never;
         post?: never;
@@ -46,7 +52,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** ログイン中の利用者のパスワード変更（一般利用者のみ。社員のアカウントは IdP 側で管理する） */
+        /**
+         * パスワードの変更
+         * @description ログイン中の利用者のパスワードを変更する。対象は JWT から特定した利用者で、他人のアカウントは指定できない。fullstack-lab では、一般利用者だけに許可する（社員のアカウントは、社員用の IdP の側で管理するため）。
+         */
         put: operations["changePassword"];
         post?: never;
         delete?: never;
@@ -62,10 +71,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** タスク一覧（一般利用者は自分の分だけ、社員は全件） */
+        /**
+         * タスクの一覧取得
+         * @description タスクを新しい順（ID の大きい順）に返す。一般利用者には自分が登録したタスクだけを、社員にはすべてのタスクを返す。
+         */
         get: operations["listTasks"];
         put?: never;
-        /** タスク登録 */
+        /**
+         * タスクの登録
+         * @description タスクを 1 件登録し、登録したタスクを返す。ログイン中の利用者を登録者にする。fullstack-lab では、一般利用者と、ロール task-admin の社員に許可する。
+         */
         post: operations["createTask"];
         delete?: never;
         options?: never;
@@ -80,7 +95,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** タスク詳細（外部サービスの補足情報を集約） */
+        /**
+         * タスクの詳細取得
+         * @description ID で指定したタスクの詳細に、期限日の補足情報と canComplete を加えて返す。補足情報を取得できないときもエラーにせず、dueDateInfoStatus を UNAVAILABLE にして返す。fullstack-lab では、一般利用者には、自分が登録したタスクの閲覧だけを許可する。
+         */
         get: operations["getTaskDetail"];
         put?: never;
         post?: never;
@@ -99,7 +117,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** タスクを完了にする（本人、または task-admin の社員。既に完了していれば何もせず現状を返す） */
+        /**
+         * タスクの完了
+         * @description ID で指定したタスクを完了にし、完了後の詳細を返す。冪等であり、既に完了しているタスクは変更せずに返す。fullstack-lab では、タスクを登録した一般利用者本人と、ロール task-admin の社員に許可する。
+         */
         post: operations["completeTask"];
         delete?: never;
         options?: never;
@@ -111,32 +132,49 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @enum {string} */
+        /**
+         * @description 利用者の種別。CUSTOMER = 一般利用者、STAFF = 社員
+         * @enum {string}
+         */
         UserType: "CUSTOMER" | "STAFF";
         /**
-         * @description AVAILABLE = 取得できた、NO_DUE_DATE = 期限日なし、UNAVAILABLE = 外部サービス障害で取得できなかった（縮退）
+         * @description 期限日の補足情報の取得結果。AVAILABLE = 取得できた、NO_DUE_DATE = 期限日なし、UNAVAILABLE = 外部サービス障害で取得できなかった（縮退）
          * @enum {string}
          */
         DueDateInfoStatus: "AVAILABLE" | "NO_DUE_DATE" | "UNAVAILABLE";
-        /** @description 画面の出し分け用。実際の守りは BFF と認可 API が担う */
+        /** @description 画面の出し分け用。操作の可否は、各エンドポイントが認可 API に問い合わせて判定する */
         Capabilities: {
+            /** @description タスクの登録（POST /bff/tasks）を許可されていれば true */
             canCreateTask: boolean;
+            /** @description パスワードの変更（PUT /bff/me/password）を許可されていれば true */
             canChangePassword: boolean;
         };
+        /** @description ログイン中の利用者の情報。利用者情報の取得のレスポンスで返す */
         MeView: {
+            /** @description 利用者の ID。JWT の sub の値 */
             userId: string;
+            /** @description 利用者の表示名。JWT のクレーム（既定は preferred_username）の値で、クレームが無ければ sub の値 */
             name: string;
             userType: components["schemas"]["UserType"];
+            /** @description 利用者のロールの一覧。JWT のロールのクレームの値で、クレームが無ければ空の配列 */
             roles: string[];
             capabilities: components["schemas"]["Capabilities"];
         };
         /** @description 一覧用。画面に不要な項目（説明文など）は含めない */
         TaskSummaryView: {
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description タスクの ID
+             */
             id: number;
+            /** @description タスクのタイトル */
             title: string;
-            /** Format: date */
+            /**
+             * Format: date
+             * @description タスクの期限日。期限日が無ければ null
+             */
             dueDate?: string | null;
+            /** @description 登録者の名前 */
             createdByName: string;
             /**
              * Format: date-time
@@ -144,62 +182,109 @@ export interface components {
              */
             completedAt?: string | null;
         };
+        /** @description タスクの期限日の補足情報（営業日かどうかと祝日の名前）。外部サービス（カレンダー API）から取得した内容を返す */
         DueDateInfo: {
-            /** Format: date */
+            /**
+             * Format: date
+             * @description 対象の日付（タスクの期限日）
+             */
             date: string;
+            /** @description 営業日かどうか。営業日なら true、営業日でなければ false */
             businessDay: boolean;
+            /** @description 祝日の名前。祝日でなければ null */
             holidayName?: string | null;
         };
+        /** @description タスクの詳細。タスクの項目に、期限日の補足情報と canComplete を加えたもので、詳細取得と完了のレスポンスで返す */
         TaskDetailView: {
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description タスクの ID
+             */
             id: number;
+            /** @description タスクのタイトル */
             title: string;
+            /** @description タスクの説明。説明が無ければ null */
             description?: string | null;
-            /** Format: date */
+            /**
+             * Format: date
+             * @description タスクの期限日。期限日が無ければ null
+             */
             dueDate?: string | null;
+            /** @description 登録者の名前 */
             createdByName: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 登録日時
+             */
             createdAt: string;
             /**
              * Format: date-time
              * @description 完了日時。null なら未完了
              */
             completedAt?: string | null;
-            /** @description 画面の出し分け用（「完了にする」ボタン）。実際の守りは BFF と認可 API が担う。完了済みなら false */
+            /** @description 「完了にする」ボタンの出し分け用で、未完了のタスクの完了を許可されていれば true（完了済みなら false）。操作の可否は、タスクの完了のエンドポイントが認可 API に問い合わせて判定する */
             canComplete: boolean;
             dueDateInfoStatus: components["schemas"]["DueDateInfoStatus"];
+            /** @description 期限日の補足情報。dueDateInfoStatus が AVAILABLE のときだけ値が入り、それ以外は null */
             dueDateInfo?: components["schemas"]["DueDateInfo"] | null;
         };
+        /** @description 会員登録のリクエストの本文 */
         SignupInput: {
-            /** @description ログイン ID を兼ねる */
+            /** @description メールアドレス。ログイン ID を兼ねる */
             email: string;
+            /** @description 姓 */
             familyName: string;
+            /** @description 名 */
             givenName: string;
-            /** Format: password */
+            /**
+             * Format: password
+             * @description パスワード
+             */
             password: string;
         };
+        /** @description 登録したアカウント。会員登録のレスポンスで返す */
         SignupResult: {
-            /** @description ログイン後の JWT の sub と同じ */
+            /** @description 登録した利用者の ID。ログイン後の JWT の sub と同じ */
             userId: string;
+            /** @description 登録したメールアドレス */
             email: string;
         };
+        /** @description パスワードを変更するリクエストの本文 */
         ChangePasswordInput: {
-            /** Format: password */
+            /**
+             * Format: password
+             * @description 現在のパスワード
+             */
             currentPassword: string;
-            /** Format: password */
+            /**
+             * Format: password
+             * @description 新しいパスワード
+             */
             newPassword: string;
         };
+        /** @description タスクを登録するリクエストの本文 */
         CreateTaskInput: {
+            /** @description タスクのタイトル */
             title: string;
+            /** @description タスクの説明 */
             description?: string | null;
-            /** Format: date */
+            /**
+             * Format: date
+             * @description タスクの期限日
+             */
             dueDate?: string | null;
         };
+        /** @description エラーの内容。RFC 9457 の Problem Details 形式（application/problem+json）で返す */
         ProblemDetail: {
+            /** @description エラーの種類を識別する URI */
             type?: string;
+            /** @description エラーの種類の短い説明 */
             title?: string;
+            /** @description HTTP のステータスコード */
             status?: number;
+            /** @description 発生したエラーの具体的な説明 */
             detail?: string;
+            /** @description 発生したエラーを識別する URI */
             instance?: string;
         };
     };
@@ -228,13 +313,14 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
+        /** @description 登録するアカウントの内容 */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SignupInput"];
             };
         };
         responses: {
-            /** @description 登録済み */
+            /** @description アカウントを登録できた。登録した利用者の ID とメールアドレスを返す */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -243,7 +329,15 @@ export interface operations {
                     "application/json": components["schemas"]["SignupResult"];
                 };
             };
-            400: components["responses"]["Problem"];
+            /** @description リクエストの本文が SignupInput の制約を満たさない。または、認証 API が入力を拒否した */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
             /** @description メールアドレスが登録済み */
             409: {
                 headers: {
@@ -264,7 +358,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 利用者情報 */
+            /** @description ログイン中の利用者の情報を取得できた */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -273,7 +367,15 @@ export interface operations {
                     "application/json": components["schemas"]["MeView"];
                 };
             };
-            401: components["responses"]["Problem"];
+            /** @description ヘッダー x-amzn-oidc-accesstoken に JWT が無い。または、JWT が検証に通らない */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
         };
     };
     changePassword: {
@@ -283,21 +385,38 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
+        /** @description 現在のパスワードと新しいパスワード */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangePasswordInput"];
             };
         };
         responses: {
-            /** @description 変更済み */
+            /** @description パスワードを変更できた */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            400: components["responses"]["Problem"];
-            401: components["responses"]["Problem"];
+            /** @description リクエストの本文が ChangePasswordInput の制約を満たさない。または、認証 API が入力を拒否した */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description ヘッダー x-amzn-oidc-accesstoken に JWT が無い。または、JWT が検証に通らない */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
             /** @description 認可 API が拒否した（社員など）、または現在のパスワードが違う */
             403: {
                 headers: {
@@ -318,7 +437,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 新しい順 */
+            /** @description 一覧を取得できた。該当するタスクが無いときは、空の配列を返す */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -327,8 +446,24 @@ export interface operations {
                     "application/json": components["schemas"]["TaskSummaryView"][];
                 };
             };
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
+            /** @description ヘッダー x-amzn-oidc-accesstoken に JWT が無い。または、JWT が検証に通らない */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description 認可 API が拒否した（task-viewer も task-admin も持たない社員など） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
         };
     };
     createTask: {
@@ -338,13 +473,14 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
+        /** @description 登録するタスクの内容 */
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CreateTaskInput"];
             };
         };
         responses: {
-            /** @description 登録済み */
+            /** @description タスクを登録できた。登録したタスクを返す */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -353,9 +489,33 @@ export interface operations {
                     "application/json": components["schemas"]["TaskSummaryView"];
                 };
             };
-            400: components["responses"]["Problem"];
-            401: components["responses"]["Problem"];
-            403: components["responses"]["Problem"];
+            /** @description リクエストの本文が CreateTaskInput の制約を満たさない */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description ヘッダー x-amzn-oidc-accesstoken に JWT が無い。または、JWT が検証に通らない */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description 認可 API が拒否した（task-viewer の社員など） */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
         };
     };
     getTaskDetail: {
@@ -363,13 +523,14 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                /** @description 対象のタスクの ID */
                 id: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description 詳細 */
+            /** @description 指定した ID のタスクがあり、閲覧を許可されている。補足情報を取得できないときも 200 を返す */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -378,7 +539,15 @@ export interface operations {
                     "application/json": components["schemas"]["TaskDetailView"];
                 };
             };
-            401: components["responses"]["Problem"];
+            /** @description ヘッダー x-amzn-oidc-accesstoken に JWT が無い。または、JWT が検証に通らない */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
             /** @description 存在しない、または閲覧を許可されていない（区別しない） */
             404: {
                 headers: {
@@ -395,13 +564,14 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                /** @description 対象のタスクの ID */
                 id: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description 完了後の詳細（completedAt が入り、canComplete は false になる） */
+            /** @description 指定した ID のタスクがあり、完了を許可されている（既に完了している場合を含む）。completedAt が入り、canComplete が false の詳細を返す */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -410,7 +580,15 @@ export interface operations {
                     "application/json": components["schemas"]["TaskDetailView"];
                 };
             };
-            401: components["responses"]["Problem"];
+            /** @description ヘッダー x-amzn-oidc-accesstoken に JWT が無い。または、JWT が検証に通らない */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
             /** @description 認可 API が拒否した（他人のタスク、task-viewer の社員） */
             403: {
                 headers: {
@@ -420,7 +598,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetail"];
                 };
             };
-            404: components["responses"]["Problem"];
+            /** @description 指定した ID のタスクが無い */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
         };
     };
 }

@@ -13,10 +13,10 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 
- * @param date 
- * @param businessDay 
- * @param holidayName 
+ * タスクの期限日の補足情報（営業日かどうかと祝日の名前）。外部サービス（カレンダー API）から取得した内容を返す
+ * @param date 対象の日付（タスクの期限日）
+ * @param businessDay 営業日かどうか。営業日なら true、営業日でなければ false
+ * @param holidayName 祝日の名前。祝日でなければ null
  */
 data class DueDateInfo(
 

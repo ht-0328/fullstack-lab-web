@@ -17,11 +17,11 @@ import jakarta.validation.constraints.Size
 import jakarta.validation.Valid
 
 /**
- * 
- * @param userId 
- * @param name 
+ * ログイン中の利用者の情報。利用者情報の取得のレスポンスで返す
+ * @param userId 利用者の ID。JWT の sub の値
+ * @param name 利用者の表示名。JWT のクレーム（既定は preferred_username）の値で、クレームが無ければ sub の値
  * @param userType 
- * @param roles 
+ * @param roles 利用者のロールの一覧。JWT のロールのクレームの値で、クレームが無ければ空の配列
  * @param capabilities 
  */
 data class MeView(
