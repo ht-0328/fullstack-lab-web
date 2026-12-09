@@ -35,7 +35,7 @@ JWT は、ログインした利用者に発行されるトークンです。
 
 ## BFF のエンドポイント
 
-リクエストと応答の項目は、[openapi/bff.yaml](openapi/bff.yaml) にあります。
+リクエストとレスポンスの項目は、[openapi/bff.yaml](openapi/bff.yaml) にあります。
 
 | 機能 | メソッドとパス | 説明 |
 |---|---|---|
@@ -68,14 +68,14 @@ web/
 
 ## OpenAPI の仕様と生成コード
 
-- [openapi/bff.yaml](openapi/bff.yaml) は、画面と BFF の間の、リクエストと応答の形を書いた OpenAPI の仕様です。
+- [openapi/bff.yaml](openapi/bff.yaml) は、画面と BFF の間の、リクエストとレスポンスの形式を書いた OpenAPI の仕様です。
 - fullstack-lab では、この仕様を「契約」とも呼びます。
 - 仕様から、次の 2 つのコードを生成します。
 
 | 生成物 | 出力先 | 説明 |
 |---|---|---|
-| BFF 側のコード | `bff/src/generated` | リクエストを受け取るクラスのインターフェースと、リクエストと応答のクラス。[BffController](bff/src/main/kotlin/com/example/fullstacklab/bff/task/BffController.kt) と [SignupController](bff/src/main/kotlin/com/example/fullstacklab/bff/account/SignupController.kt) が、このインターフェースを実装する |
-| 画面側の型 | `frontend/app/types/bff.d.ts` | リクエストと応答の TypeScript の型。[useBff.ts](frontend/app/composables/useBff.ts) が、この型を使って BFF を呼ぶ |
+| BFF 側のコード | `bff/src/generated` | リクエストを受け取るクラスのインターフェースと、リクエストとレスポンスのクラス。[BffController](bff/src/main/kotlin/com/example/fullstacklab/bff/task/BffController.kt) と [SignupController](bff/src/main/kotlin/com/example/fullstacklab/bff/account/SignupController.kt) が、このインターフェースを実装する |
+| 画面側の型 | `frontend/app/types/bff.d.ts` | リクエストとレスポンスの TypeScript の型。[useBff.ts](frontend/app/composables/useBff.ts) が、この型を使って BFF を呼ぶ |
 
 - 画面側は、型だけを生成します。HTTP の呼び出しは、`openapi-fetch`（生成した型を使って `fetch` を呼ぶライブラリ）が行います。理由は、fullstack-lab の [「画面側のクライアントは型だけ生成する」](https://github.com/ht-0328/fullstack-lab/blob/main/docs/architecture/README.md#画面側のクライアントは型だけ生成する) にあります。
 - 生成したコードは git に入れます。手では直しません。
@@ -139,4 +139,4 @@ web/
 
 ## 設計の文書
 
-- 画面ごとの作り、BFF のエンドポイントごとの処理、JWT の検証、エラー応答: fullstack-lab の [docs/design/web/](https://github.com/ht-0328/fullstack-lab/blob/main/docs/design/web/README.md)
+- 画面ごとの作り、BFF のエンドポイントごとの処理内容、JWT の検証、エラーレスポンス: fullstack-lab の [docs/design/web/](https://github.com/ht-0328/fullstack-lab/blob/main/docs/design/web/README.md)
